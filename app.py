@@ -574,6 +574,7 @@ def _gemini_generate_resilient(client, contents, purpose="запроса"):
             message = str(error).lower()
             # Only one fallback model. Do not loop/retry indefinitely.
             fallback_worthy = any(token in message for token in (
+                "429", "resource_exhausted", "quota",
                 "500", "502", "503", "504", "unavailable", "overloaded",
                 "temporarily", "timeout", "deadline", "connection reset",
                 "connection aborted", "server error", "404", "not found",
