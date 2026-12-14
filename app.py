@@ -366,6 +366,22 @@ def render_about_page():
     st.markdown("### Наш подход")
     st.write("Мы стремимся соединить эстетику, функциональность и реальные потребности человека. DESKETCH AI помогает сформировать направление дизайна, а окончательные решения пользователь принимает самостоятельно.")
 
+    st.markdown("### Часто задаваемые вопросы")
+    st.caption("Короткие ответы о работе DESKETCH AI.")
+    faq_items = [
+        ("Что такое DESKETCH AI?", "Это интеллектуальный помощник по дизайну интерьера. Он помогает проанализировать фотографию помещения и подготовить визуальную концепцию интерьера."),
+        ("Как создать дизайн комнаты?", "Откройте раздел «Создать дизайн», загрузите фотографию помещения, выберите тип комнаты и стиль, укажите пожелания и запустите создание дизайн-концепции."),
+        ("Можно ли выбрать стиль интерьера?", "Да. Перед созданием концепции можно выбрать доступный стиль и дополнить запрос своими пожеланиями."),
+        ("Можно ли подобрать мебель и декор?", "DESKETCH AI помогает искать подходящие предметы интерьера и переходить к предложениям на маркетплейсах. Наличие и цены уточняйте на самих площадках."),
+        ("Сохраняются ли мои проекты?", "Проекты и история могут сохраняться в личном кабинете, чтобы вы могли вернуться к ним позже. Для этого войдите в свой аккаунт."),
+        ("Нужно ли быть профессиональным дизайнером?", "Нет. Сервис рассчитан и на пользователей без опыта: достаточно загрузить фото, выбрать параметры и описать, какой интерьер вы хотите."),
+        ("Можно ли считать результат готовым архитектурным проектом?", "Нет. Результат ИИ — это концепция и источник идей, а не рабочая проектная документация. Точные размеры, конструкции и инженерные решения нужно проверять отдельно."),
+        ("Что делать, если результат не совсем подходит?", "Попробуйте уточнить пожелания, изменить стиль или параметры помещения и создать новую концепцию."),
+    ]
+    for question, answer in faq_items:
+        with st.expander(question, expanded=False):
+            st.write(answer)
+
 def auth_screen():
     st.markdown(
         f"""
@@ -1942,21 +1958,67 @@ textarea:-webkit-autofill:focus {
 }
 
 
-/* Main navigation styled as compact top tabs */
-div[data-testid="stRadio"] > div { gap: 10px; flex-wrap: wrap; }
-div[data-testid="stRadio"] label {
-  border: 1px solid rgba(49,95,193,.22);
-  border-radius: 999px;
-  padding: 8px 18px;
-  background: rgba(255,255,255,.86);
-  font-weight: 700;
+/* Slim website-style navigation strip: text tabs, not pill buttons */
+div[data-testid="stRadio"] {
+  width: 100%;
+  margin: 0 auto .8rem;
+  padding: 0 .15rem;
+  border-bottom: 1px solid rgba(42, 62, 104, .14);
 }
-div[data-testid="stRadio"] label:has(input:checked) {
-  background: #2457D6;
-  color: #fff;
-  border-color: #2457D6;
+div[data-testid="stRadio"] > label { display: none !important; }
+div[data-testid="stRadio"] [role="radiogroup"] {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(18px, 4vw, 42px) !important;
+  flex-wrap: wrap;
+}
+div[data-testid="stRadio"] [role="radiogroup"] label {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  padding: 13px 2px 15px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #69758E !important;
+  font-size: 15px !important;
+  font-weight: 550 !important;
+  cursor: pointer;
+  transition: color .18s ease;
+}
+div[data-testid="stRadio"] [role="radiogroup"] label:hover {
+  color: #243F78 !important;
+}
+div[data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) {
+  color: #243F78 !important;
+  font-weight: 700 !important;
+}
+div[data-testid="stRadio"] [role="radiogroup"] label:has(input:checked)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: #D97863;
+}
+div[data-testid="stRadio"] [role="radiogroup"] label > div:first-child {
+  display: none !important;
 }
 .about-hero { margin-bottom: 1.5rem; }
+[data-testid="stExpander"] {
+  border: 1px solid rgba(42, 62, 104, .13) !important;
+  border-radius: 14px !important;
+  background: rgba(255,255,255,.62) !important;
+  margin-bottom: 9px !important;
+}
+[data-testid="stExpander"] summary {
+  color: #243F78 !important;
+  font-weight: 600 !important;
+}
 
 /* Touch-friendly mobile layout */
 @media (max-width: 760px) {
