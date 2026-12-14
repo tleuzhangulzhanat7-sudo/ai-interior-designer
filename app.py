@@ -134,13 +134,28 @@ def clear_auth_cookie():
 
 
 def oauth_redirect_url():
-    configured = get_secret("AUTH_REDIRECT_URL")
-    if configured:
-        return configured
+    """Return users to the currently opened public DESKETCH app after OAuth.
+
+    Prefer the URL of the running app instead of a manually copied URL. This
+    prevents OAuth from returning to Streamlit's internal share.streamlit.io
+    hosting page, which is not the public app URL and can show /errors/not_found.
+    AUTH_REDIRECT_URL remains a fallback for Streamlit versions without context.url.
+    """
     try:
-        return st.context.url
+        current_url = str(st.context.url or "").strip()
     except Exception:
-        return ""
+        current_url = ""
+
+    # The public deployment is normally *.streamlit.app (or a custom domain).
+    # Never send OAuth users to Streamlit's internal sharing/hosting domain.
+    if current_url and "share.streamlit.io" not in current_url.lower():
+        return current_url.split("?", 1)[0].split("#", 1)[0].rstrip("/")
+
+    configured = get_secret("AUTH_REDIRECT_URL")
+    if configured and "share.streamlit.io" not in configured.lower():
+        return configured.split("?", 1)[0].split("#", 1)[0].rstrip("/")
+
+    return ""
 
 
 def handle_oauth_callback():
