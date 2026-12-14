@@ -383,23 +383,41 @@ def auth_screen():
     login_tab, signup_tab = st.tabs(["Войти", "Создать аккаунт"])
 
     st.markdown("**Или войдите через сервис:**")
-    oauth_google, oauth_apple = st.columns(2)
-    with oauth_google:
-        try:
-            google_url = get_oauth_url("google")
-            if google_url:
-                st.link_button("🌐 Войти через Google", google_url, use_container_width=True)
-            else:
-                st.button("🌐 Google временно недоступен", disabled=True, use_container_width=True)
-                st.caption("Проверьте Google Provider и AUTH_REDIRECT_URL в настройках.")
-        except Exception as error:
-            st.button("🌐 Войти через Google", disabled=True, use_container_width=True)
-            st.caption(f"Ошибка настройки Google: {str(error)[:220]}")
-    with oauth_apple:
-        # Supabase Apple provider is currently disabled in the project settings.
-        # Do not show a misleading active button until Apple credentials are configured.
-        st.button(" Apple скоро появится", disabled=True, use_container_width=True)
-        st.caption("Apple требует отдельную настройку Apple Developer и Supabase.")
+    try:
+        google_url = get_oauth_url("google")
+        if google_url:
+            safe_google_url = html.escape(google_url, quote=True)
+            st.markdown(
+                f'''
+                <div class="google-login-row">
+                  <a class="google-icon-button" href="{safe_google_url}"
+                     target="_self" rel="noopener"
+                     aria-label="Войти через Google" title="Войти через Google">
+                    <svg viewBox="0 0 48 48" role="img" aria-hidden="true">
+                      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" transform="translate(0 4)"/>
+                      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.9c-.58 2.96-2.25 5.48-4.73 7.18l7.62 5.91c4.45-4.11 7.19-10.17 7.19-17.56z"/>
+                      <path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a23.9 23.9 0 0 0 0 21.56l7.98-6.19z" transform="translate(0 0)"/>
+                      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.89l-7.62-5.91c-2.12 1.42-4.84 2.27-8.28 2.27-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                    </svg>
+                  </a>
+                </div>
+                <style>
+                  .google-login-row{display:flex;justify-content:center;align-items:center;margin:.35rem 0 1rem;}
+                  .google-icon-button{width:54px;height:54px;display:inline-flex;align-items:center;justify-content:center;
+                    background:#fff;border:1px solid #DCE3EF;border-radius:16px;
+                    box-shadow:0 5px 16px rgba(23,36,61,.10);transition:transform .18s ease,box-shadow .18s ease;}
+                  .google-icon-button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(23,36,61,.16);}
+                  .google-icon-button svg{width:27px;height:27px;display:block;}
+                </style>
+                ''',
+                unsafe_allow_html=True,
+            )
+        else:
+            st.button("G", disabled=True, help="Google временно недоступен")
+            st.caption("Проверьте подключение Google Provider.")
+    except Exception as error:
+        st.button("G", disabled=True, help="Google временно недоступен")
+        st.caption(f"Ошибка настройки Google: {str(error)[:220]}")
 
     with login_tab:
         with st.form("login_form"):
