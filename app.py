@@ -160,29 +160,20 @@ def handle_oauth_callback():
         st.error(f"Не удалось завершить вход через провайдера: {error}")
 
 
-def start_oauth(provider):
+def get_oauth_url(provider):
+    """Create an OAuth URL for a native Streamlit link button.
+
+    Avoids JavaScript redirects from components.html: Streamlit renders that
+    component in a sandboxed iframe, where top-level navigation can be blocked.
+    """
     redirect_to = oauth_redirect_url()
     if not redirect_to:
-        st.error("Добавьте AUTH_REDIRECT_URL в Secrets — полный адрес сайта Streamlit.")
-        return
-    try:
-        response = get_supabase_client().auth.sign_in_with_oauth({
-            "provider": provider,
-            "options": {"redirect_to": redirect_to},
-        })
-        url = getattr(response, "url", None)
-        if url:
-            # Open the provider immediately; no second "Продолжить вход" button.
-            components.html(
-                "<script>window.top.location.assign(" + json.dumps(url) + ");</script>",
-                height=0,
-                width=0,
-            )
-        else:
-            st.error("Supabase не вернул ссылку для входа.")
-    except Exception as error:
-        st.error("Не удалось начать вход через выбранный сервис. Проверьте настройки провайдера в Supabase.")
-        st.caption(str(error)[:350])
+        return None
+    response = get_supabase_client().auth.sign_in_with_oauth({
+        "provider": provider,
+        "options": {"redirect_to": redirect_to},
+    })
+    return getattr(response, "url", None)
 
 
 def get_supabase_client() -> Client:
@@ -374,11 +365,21 @@ def auth_screen():
     st.markdown("**Или войдите через сервис:**")
     oauth_google, oauth_apple = st.columns(2)
     with oauth_google:
-        if st.button("🌐 Войти через Google", use_container_width=True):
-            start_oauth("google")
+        try:
+            google_url = get_oauth_url("google")
+            if google_url:
+                st.link_button("🌐 Войти через Google", google_url, use_container_width=True)
+            else:
+                st.button("🌐 Google временно недоступен", disabled=True, use_container_width=True)
+                st.caption("Проверьте Google Provider и AUTH_REDIRECT_URL в настройках.")
+        except Exception as error:
+            st.button("🌐 Войти через Google", disabled=True, use_container_width=True)
+            st.caption(f"Ошибка настройки Google: {str(error)[:220]}")
     with oauth_apple:
-        if st.button(" Войти через Apple", use_container_width=True):
-            start_oauth("apple")
+        # Supabase Apple provider is currently disabled in the project settings.
+        # Do not show a misleading active button until Apple credentials are configured.
+        st.button(" Apple скоро появится", disabled=True, use_container_width=True)
+        st.caption("Apple требует отдельную настройку Apple Developer и Supabase.")
 
     with login_tab:
         with st.form("login_form"):
