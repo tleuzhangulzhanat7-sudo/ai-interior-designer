@@ -186,7 +186,12 @@ def get_oauth_url(provider):
         return None
     response = get_supabase_client().auth.sign_in_with_oauth({
         "provider": provider,
-        "options": {"redirect_to": redirect_to},
+        "options": {
+            "redirect_to": redirect_to,
+            # Always ask Google which account to use instead of silently
+            # reusing the last Google account selected in this browser.
+            "query_params": {"prompt": "select_account"} if provider == "google" else {},
+        },
     })
     return getattr(response, "url", None)
 
