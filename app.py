@@ -390,34 +390,37 @@ def auth_screen():
             st.markdown(
                 f'''
                 <div class="google-login-row">
-                  <a class="google-icon-button" href="{safe_google_url}"
-                     target="_self" rel="noopener"
-                     aria-label="Войти через Google" title="Войти через Google">
-                    <svg viewBox="0 0 48 48" role="img" aria-hidden="true">
-                      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" transform="translate(0 4)"/>
-                      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.9c-.58 2.96-2.25 5.48-4.73 7.18l7.62 5.91c4.45-4.11 7.19-10.17 7.19-17.56z"/>
-                      <path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a23.9 23.9 0 0 0 0 21.56l7.98-6.19z" transform="translate(0 0)"/>
-                      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.89l-7.62-5.91c-2.12 1.42-4.84 2.27-8.28 2.27-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                  <a class="google-signin-button" href="{safe_google_url}"
+                     target="_self" rel="noopener noreferrer"
+                     aria-label="Sign in with Google" title="Sign in with Google">
+                    <svg viewBox="0 0 48 48" role="img" aria-hidden="true" focusable="false">
+                      <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15z"/>
+                      <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/>
+                      <path fill="#FBBC05" d="M12.6 27.5a12 12 0 0 1 0-7.1v-5.3H5.8a20 20 0 0 0 0 17.7z"/>
+                      <path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4A20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12z"/>
                     </svg>
+                    <span>Sign in with Google</span>
                   </a>
                 </div>
                 <style>
-                  .google-login-row{display:flex;justify-content:center;align-items:center;margin:.35rem 0 1rem;}
-                  .google-icon-button{width:54px;height:54px;display:inline-flex;align-items:center;justify-content:center;
-                    background:#fff;border:1px solid #DCE3EF;border-radius:16px;
-                    box-shadow:0 5px 16px rgba(23,36,61,.10);transition:transform .18s ease,box-shadow .18s ease;}
-                  .google-icon-button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(23,36,61,.16);}
-                  .google-icon-button svg{width:27px;height:27px;display:block;}
+                  .google-login-row{{display:flex;justify-content:center;align-items:center;margin:.55rem 0 1.15rem;width:100%;}}
+                  .google-signin-button{{box-sizing:border-box;min-height:58px;padding:0 24px;display:inline-flex;align-items:center;justify-content:center;gap:16px;
+                    background:#fff;color:#202124!important;border:1.5px solid #747775;border-radius:999px;
+                    text-decoration:none!important;font-family:Arial,sans-serif;font-size:17px;font-weight:500;letter-spacing:.1px;
+                    box-shadow:none;transition:background .15s ease,box-shadow .15s ease;}}
+                  .google-signin-button:hover{{background:#f8faff;box-shadow:0 1px 3px rgba(60,64,67,.25);}}
+                  .google-signin-button:focus-visible{{outline:3px solid #8ab4f8;outline-offset:3px;}}
+                  .google-signin-button svg{{width:26px;height:26px;display:block;flex:0 0 26px;}}
+                  .google-signin-button span{{white-space:nowrap;}}
+                  @media(max-width:480px){{.google-signin-button{{min-height:54px;padding:0 18px;font-size:15px;gap:12px;}}}}
                 </style>
                 ''',
                 unsafe_allow_html=True,
             )
         else:
-            st.button("G", disabled=True, help="Google временно недоступен")
-            st.caption("Проверьте подключение Google Provider.")
+            st.error("Google-вход пока недоступен: не удалось получить ссылку авторизации. Проверьте настройки Supabase и AUTH_REDIRECT_URL.")
     except Exception as error:
-        st.button("G", disabled=True, help="Google временно недоступен")
-        st.caption(f"Ошибка настройки Google: {str(error)[:220]}")
+        st.error(f"Не удалось подготовить Google-вход: {str(error)[:220]}")
 
     with login_tab:
         with st.form("login_form"):
