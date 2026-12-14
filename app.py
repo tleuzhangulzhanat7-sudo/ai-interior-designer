@@ -314,7 +314,7 @@ def render_site_footer():
             with c2:
                 contact_phone = st.text_input("Телефон", key="site_contact_phone", placeholder="Ваш номер для связи")
             contact_message = st.text_input("Что хотите оформить?", key="site_contact_message", placeholder="Например: дизайн гостиной")
-            sent = st.form_submit_button("Связаться с командой", use_container_width=True)
+            sent = st.form_submit_button("Связаться с командой", width="stretch")
         if sent:
             message = "Здравствуйте! Хочу обсудить интерьер. Имя: {}. Телефон: {}. Запрос: {}".format(
                 contact_name.strip() or "не указано",
@@ -360,9 +360,9 @@ def render_about_page():
     st.caption("Примеры концепций, добавленные командой DESKETCH AI.")
     x, y = st.columns(2, gap="large")
     with x:
-        st.image(ABOUT_SAMPLE_KITCHEN, caption="Кухня · винтажная классика", use_container_width=True)
+        st.image(ABOUT_SAMPLE_KITCHEN, caption="Кухня · винтажная классика", width="stretch")
     with y:
-        st.image(ABOUT_SAMPLE_BEDROOM, caption="Спальня · современный минимализм", use_container_width=True)
+        st.image(ABOUT_SAMPLE_BEDROOM, caption="Спальня · современный минимализм", width="stretch")
     st.markdown("### Наш подход")
     st.write("Мы стремимся соединить эстетику, функциональность и реальные потребности человека. DESKETCH AI помогает сформировать направление дизайна, а окончательные решения пользователь принимает самостоятельно.")
 
@@ -381,6 +381,123 @@ def render_about_page():
     for question, answer in faq_items:
         with st.expander(question, expanded=False):
             st.write(answer)
+
+
+def render_extra_feature_page(view):
+    """Lightweight DESKETCH AI community features; no external services required."""
+    if "desketch_wishlist" not in st.session_state:
+        st.session_state["desketch_wishlist"] = []
+
+    if view == "Вдохновение":
+        st.markdown("## Лента интерьерного вдохновения")
+        st.caption("Подборки идей, палитры и направления для будущего интерьера.")
+        insp = [
+            ("Тёплый минимализм", "Молочные оттенки, натуральное дерево, мягкий свет и минимум визуального шума.", "Палитра: молочный · песочный · дуб"),
+            ("Джапанди", "Спокойное сочетание японской простоты и скандинавского уюта.", "Палитра: бежевый · графит · натуральное дерево"),
+            ("Современная классика", "Симметрия, выразительные молдинги, благородные фактуры и спокойные цвета.", "Палитра: кремовый · орех · латунь"),
+            ("Шебби-шик", "Светлая винтажная мебель, мягкие ткани и романтичные детали.", "Палитра: пудровый · сливочный · светлая роза"),
+            ("Современный лофт", "Открытые фактуры, металл, дерево и функциональная мебель.", "Палитра: бетонный · чёрный · орех"),
+            ("Органический интерьер", "Плавные формы, природные материалы, растения и естественное освещение.", "Палитра: оливковый · песочный · терракота"),
+        ]
+        for start in range(0, len(insp), 2):
+            cols = st.columns(2, gap="large")
+            for col, item in zip(cols, insp[start:start+2]):
+                with col:
+                    with st.container(border=True):
+                        st.markdown(f"### {item[0]}")
+                        st.write(item[1])
+                        st.caption(item[2])
+                        if st.button("♡ Сохранить идею", key=f"insp_save_{start}_{item[0]}", width="stretch"):
+                            if item[0] not in st.session_state["desketch_wishlist"]:
+                                st.session_state["desketch_wishlist"].append(item[0])
+                            st.success("Идея добавлена в избранное.")
+        st.info("Подборки пока редакционные. Позже их можно расширить публикациями пользователей и ежедневными обновлениями.")
+
+    elif view == "Калькулятор ремонта":
+        st.markdown("## Калькулятор ремонта")
+        st.caption("Ориентировочная оценка бюджета. Это предварительный расчёт, не смета подрядчика.")
+        c1, c2 = st.columns(2)
+        with c1:
+            area = st.number_input("Площадь помещения, м²", min_value=1.0, max_value=1000.0, value=20.0, step=1.0)
+            finish = st.selectbox("Уровень ремонта", ["Косметический", "Стандартный", "Капитальный", "Премиальный"])
+        with c2:
+            city_factor = st.selectbox("Город", ["Алматы", "Астана", "Шымкент", "Другой город"])
+            reserve = st.slider("Запас на непредвиденные расходы", 0, 30, 10, 5)
+        rates = {"Косметический": (35000, 65000), "Стандартный": (65000, 110000), "Капитальный": (110000, 180000), "Премиальный": (180000, 300000)}
+        city_mult = {"Алматы": 1.10, "Астана": 1.08, "Шымкент": 0.95, "Другой город": 1.0}[city_factor]
+        low_rate, high_rate = rates[finish]
+        low = area * low_rate * city_mult * (1 + reserve / 100)
+        high = area * high_rate * city_mult * (1 + reserve / 100)
+        st.markdown("### Предварительный бюджет")
+        m1, m2 = st.columns(2)
+        m1.metric("Нижняя оценка", f"{low:,.0f} ₸".replace(",", " "))
+        m2.metric("Верхняя оценка", f"{high:,.0f} ₸".replace(",", " "))
+        st.caption(f"Расчёт: {area:g} м² × {low_rate:,}–{high_rate:,} ₸/м² × коэффициент города и запас {reserve}%. Реальные цены зависят от материалов, состояния помещения и работ.".replace(",", " "))
+
+    elif view == "Избранное":
+        st.markdown("## Мой список желаний")
+        st.caption("Сохраняйте стили, мебель и идеи, к которым хотите вернуться.")
+        with st.form("desketch_wishlist_form", clear_on_submit=True):
+            wish = st.text_input("Что хотите сохранить?", placeholder="Например: диван цвета шалфея")
+            wish_type = st.selectbox("Категория", ["Мебель", "Освещение", "Декор", "Стиль интерьера", "Идея для ремонта"])
+            add = st.form_submit_button("Добавить в избранное", width="stretch")
+        if add and wish.strip():
+            st.session_state["desketch_wishlist"].append(f"{wish_type}: {wish.strip()}")
+        wishes = st.session_state["desketch_wishlist"]
+        if wishes:
+            for i, item in enumerate(wishes):
+                a, b = st.columns([5, 1])
+                a.write(f"♡  {item}")
+                if b.button("Удалить", key=f"wish_del_{i}"):
+                    wishes.pop(i)
+                    st.rerun()
+            st.caption("Список пока хранится в текущей сессии браузера. Облачное сохранение в аккаунте можно подключить отдельно после согласования структуры базы данных.")
+        else:
+            st.info("Пока здесь пусто. Добавьте первую идею выше.")
+
+    elif view == "До и после":
+        st.markdown("## До и после ремонта")
+        st.caption("Загрузите две фотографии и сравните исходное помещение с результатом.")
+        before_col, after_col = st.columns(2)
+        with before_col:
+            before = st.file_uploader("Фото ДО", type=["jpg", "jpeg", "png"], key="before_photo")
+        with after_col:
+            after = st.file_uploader("Фото ПОСЛЕ", type=["jpg", "jpeg", "png"], key="after_photo")
+        if before or after:
+            image_cols = st.columns(2)
+            if before:
+                image_cols[0].image(before, caption="До ремонта", width="stretch")
+            if after:
+                image_cols[1].image(after, caption="После ремонта", width="stretch")
+        st.caption("Публикация работ других пользователей, лайки и комментарии потребуют отдельной базы публикаций и модерации.")
+
+    elif view == "Тест стиля":
+        st.markdown("## Какой интерьерный стиль вам подходит?")
+        st.caption("Ответьте на несколько вопросов — получите ориентир для выбора стиля.")
+        q1 = st.radio("Какая атмосфера вам ближе?", ["Спокойная и минималистичная", "Уютная и натуральная", "Элегантная и выразительная", "Свободная и творческая"], key="style_quiz_q1")
+        q2 = st.radio("Какие материалы нравятся больше?", ["Светлое дерево и камень", "Лён, дерево и керамика", "Мрамор, металл и стекло", "Бетон, металл и грубое дерево"], key="style_quiz_q2")
+        q3 = st.radio("Какой декор предпочитаете?", ["Минимум предметов", "Растения и натуральный текстиль", "Картины и декоративные детали", "Необычные предметы и контрасты"], key="style_quiz_q3")
+        if st.button("Узнать мой стиль", type="primary", width="stretch"):
+            answers = [q1, q2, q3]
+            if answers.count("Спокойная и минималистичная") + answers.count("Минимум предметов") >= 2:
+                result = "Современный минимализм"
+                desc = "Чистые линии, функциональность, свободное пространство и сдержанная палитра."
+            elif answers.count("Уютная и натуральная") + answers.count("Лён, дерево и керамика") + answers.count("Растения и натуральный текстиль") >= 2:
+                result = "Джапанди / органический стиль"
+                desc = "Натуральные фактуры, спокойные оттенки, простые формы и уют."
+            elif answers.count("Элегантная и выразительная") + answers.count("Мрамор, металл и стекло") + answers.count("Картины и декоративные детали") >= 2:
+                result = "Современная классика"
+                desc = "Элегантные пропорции, выразительные материалы и продуманные акценты."
+            else:
+                result = "Современный лофт / эклектика"
+                desc = "Контрасты, характерные фактуры и индивидуальные детали."
+            st.success(f"Ваш ориентир: {result}")
+            st.write(desc)
+            if st.button("Сохранить результат в избранное", key="save_quiz_result"):
+                if result not in st.session_state["desketch_wishlist"]:
+                    st.session_state["desketch_wishlist"].append(result)
+                st.success("Результат сохранён.")
+
 
 def auth_screen():
     st.markdown(
@@ -445,7 +562,7 @@ def auth_screen():
                 "Пароль", type="password", key="login_password"
             )
             submitted = st.form_submit_button(
-                "Войти", use_container_width=True
+                "Войти", width="stretch"
             )
 
         if submitted:
@@ -476,7 +593,7 @@ def auth_screen():
                 key="signup_password",
             )
             submitted_new = st.form_submit_button(
-                "Зарегистрироваться", use_container_width=True
+                "Зарегистрироваться", width="stretch"
             )
 
         if submitted_new:
@@ -1261,7 +1378,7 @@ def render_shopping_recommendations(design_text, meta, render_bytes):
         st.info("Сначала нажмите «Создать визуализацию интерьера». Подбор товаров станет доступен после появления изображения.")
         return
 
-    if st.button("Найти похожие товары по фото", use_container_width=True, key="find_visual_products"):
+    if st.button("Найти похожие товары по фото", width="stretch", key="find_visual_products"):
         try:
             with st.spinner("ИИ рассматривает визуализацию и выделяет мебель и декор..."):
                 visual_items = extract_visual_products_from_image(render_bytes, design_text)
@@ -1307,17 +1424,17 @@ def render_shopping_recommendations(design_text, meta, render_bytes):
                 fcols = st.columns(3)
                 for fcol, (store, url) in zip(fcols, list(fallback_links.items())[:3]):
                     with fcol:
-                        st.link_button(store, url, use_container_width=True)
+                        st.link_button(store, url, width="stretch")
                 continue
             cols = st.columns(min(2, len(products)))
             for col, product in zip(cols, products[:2]):
                 with col:
                     if product.get("image"):
-                        st.image(product["image"], use_container_width=True)
+                        st.image(product["image"], width="stretch")
                     st.markdown(f"**{html.escape(product['title'][:75])}**")
                     if product.get("price") is not None:
                         st.caption(f"{product['price']} ₸")
-                    st.link_button(f"Открыть {product.get('source', 'товар')} ↗", product["url"], use_container_width=True)
+                    st.link_button(f"Открыть {product.get('source', 'товар')} ↗", product["url"], width="stretch")
     st.caption("Показываются найденные карточки товаров. Если карточка не подтверждена, ссылка не подменяется общей страницей поиска.")
 
 def extract_visual_passport(design_text):
@@ -2146,7 +2263,7 @@ st.sidebar.caption("Интеллектуальный помощник по ди�
 st.sidebar.markdown("---")
 st.sidebar.write("**Аккаунт:**")
 st.sidebar.caption(user.get("email", ""))
-if st.sidebar.button("Выйти из аккаунта", use_container_width=True):
+if st.sidebar.button("Выйти из аккаунта", width="stretch"):
     clear_auth_cookie()
     try:
         db.auth.sign_out()
@@ -2208,7 +2325,7 @@ else:
             st.sidebar.caption(f"{html.escape(str(style_label))} · {date_label}")
             if st.sidebar.button(
                 "Открыть чат", key=f"open_project_{project_id}",
-                use_container_width=True
+                width="stretch"
             ):
                 try:
                     load_project_into_session(db, project)
@@ -2218,7 +2335,7 @@ else:
                     st.sidebar.error(f"Не удалось открыть: {error}")
             if st.sidebar.button(
                 "Удалить", key=f"ask_delete_{project_id}",
-                use_container_width=True
+                width="stretch"
             ):
                 st.session_state["confirm_delete_project"] = project_id
                 st.rerun()
@@ -2231,7 +2348,7 @@ else:
             with confirm_col:
                 if st.button(
                     "Удалить", key=f"confirm_delete_{project_id}",
-                    type="primary", use_container_width=True
+                    type="primary", width="stretch"
                 ):
                     try:
                         # Remove database records first so the chat disappears from history
@@ -2273,7 +2390,7 @@ else:
             with cancel_col:
                 if st.button(
                     "Отмена", key=f"cancel_delete_{project_id}",
-                    use_container_width=True
+                    width="stretch"
                 ):
                     st.session_state.pop("confirm_delete_project", None)
                     st.rerun()
@@ -2287,16 +2404,47 @@ if st.session_state.get("delete_storage_warning"):
     )
     st.session_state.pop("delete_storage_warning", None)
 
-# Keep account and project history in the sidebar. Main navigation is a horizontal top menu.
+# Compact text-style top navigation. Each item opens a dedicated section.
+st.markdown("""
+<style>
+div[data-testid="stRadio"] > label {display:none;}
+div[data-testid="stRadio"] div[role="radiogroup"] {
+  display:flex; flex-wrap:wrap; gap:0.25rem 1.05rem;
+  align-items:center; border-bottom:1px solid rgba(120,130,145,.22);
+  padding:0 0 .55rem 0; margin:.2rem 0 1rem 0;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] label {
+  background:transparent!important; border:0!important; border-radius:0!important;
+  padding:.35rem .12rem!important; color:var(--text-color)!important;
+  font-size:.94rem!important; font-weight:500!important;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] label:hover {
+  color:#D97863!important;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] label > div:first-child {
+  display:none!important;
+}
+@media(max-width:700px) {
+  div[data-testid="stRadio"] div[role="radiogroup"] {gap:.2rem .65rem;}
+  div[data-testid="stRadio"] div[role="radiogroup"] label {font-size:.82rem!important;}
+}
+</style>
+""", unsafe_allow_html=True)
+nav_options = ["Создать интерьер", "Вдохновение", "Калькулятор ремонта", "Избранное", "До и после", "Тест стиля", "О нас"]
 nav_choice = st.radio(
     "Навигация",
-    ["Создать дизайн", "О нас"],
+    nav_options,
     horizontal=True,
     key="desketch_top_navigation",
     label_visibility="collapsed",
 )
 if nav_choice == "О нас":
     render_about_page()
+    st.markdown("---")
+    render_site_footer()
+    st.stop()
+elif nav_choice != "Создать интерьер":
+    render_extra_feature_page(nav_choice)
     st.markdown("---")
     render_site_footer()
     st.stop()
@@ -2332,7 +2480,7 @@ with left:
         )
         if photo:
             st.image(photo, caption="Ваше помещение",
-                     use_container_width=True)
+                     width="stretch")
         room = st.selectbox(
             "Тип помещения",
             ["Гостиная", "Спальня", "Кухня", "Детская",
@@ -2400,7 +2548,7 @@ st.info(
 # -------------------- GENERATE DESIGN AND SAVE --------------------
 
 if st.button("✦ Создать дизайн-концепцию и сохранить проект",
-             use_container_width=True):
+             width="stretch"):
     if photo is None:
         st.error("Сначала загрузите фотографию помещения.")
     elif not dimensions.strip():
@@ -2467,7 +2615,7 @@ if st.session_state.get("result"):
     )
 
     if st.button("🖼️ Создать визуализацию интерьера",
-                 use_container_width=True):
+                 width="stretch"):
         try:
             full_design_text = st.session_state['result']
             visual_passport = extract_visual_passport(full_design_text)
@@ -2527,7 +2675,7 @@ clear. No people, text, watermark or collage. Return one photorealistic image.
         st.image(
             render_bytes,
             caption="Концептуальная визуализация интерьера",
-            use_container_width=True,
+            width="stretch",
         )
         render_shopping_recommendations(
             st.session_state["result"], saved_meta, render_bytes
@@ -2537,7 +2685,7 @@ clear. No people, text, watermark or collage. Return one photorealistic image.
             data=render_bytes,
             file_name="DESKETCH_AI_Visualization.png",
             mime="image/png",
-            use_container_width=True,
+            width="stretch",
         )
 
     try:
@@ -2554,12 +2702,12 @@ clear. No people, text, watermark or collage. Return one photorealistic image.
             data=pdf_bytes,
             file_name="DESKETCH_AI_Design_Project.pdf",
             mime="application/pdf",
-            use_container_width=True,
+            width="stretch",
             key=f"download_pdf_{current_project_id}",
         )
         if not st.session_state.get("pdf_path"):
             if st.button("☁️ Сохранить PDF в личном кабинете",
-                         use_container_width=True):
+                         width="stretch"):
                 pdf_path = save_pdf_to_project(
                     db, user_id, current_project_id, pdf_bytes
                 )
