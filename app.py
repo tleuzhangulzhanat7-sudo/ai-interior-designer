@@ -384,119 +384,57 @@ def render_about_page():
 
 
 def render_extra_feature_page(view):
-    """Lightweight DESKETCH AI community features; no external services required."""
-    if "desketch_wishlist" not in st.session_state:
-        st.session_state["desketch_wishlist"] = []
+    """Pinterest-style inspiration feed with a refreshable curated photo pool."""
+    if view != "Вдохновение":
+        return
 
-    if view == "Вдохновение":
-        st.markdown("## Лента интерьерного вдохновения")
-        st.caption("Подборки идей, палитры и направления для будущего интерьера.")
-        insp = [
-            ("Тёплый минимализм", "Молочные оттенки, натуральное дерево, мягкий свет и минимум визуального шума.", "Палитра: молочный · песочный · дуб"),
-            ("Джапанди", "Спокойное сочетание японской простоты и скандинавского уюта.", "Палитра: бежевый · графит · натуральное дерево"),
-            ("Современная классика", "Симметрия, выразительные молдинги, благородные фактуры и спокойные цвета.", "Палитра: кремовый · орех · латунь"),
-            ("Шебби-шик", "Светлая винтажная мебель, мягкие ткани и романтичные детали.", "Палитра: пудровый · сливочный · светлая роза"),
-            ("Современный лофт", "Открытые фактуры, металл, дерево и функциональная мебель.", "Палитра: бетонный · чёрный · орех"),
-            ("Органический интерьер", "Плавные формы, природные материалы, растения и естественное освещение.", "Палитра: оливковый · песочный · терракота"),
-        ]
-        for start in range(0, len(insp), 2):
-            cols = st.columns(2, gap="large")
-            for col, item in zip(cols, insp[start:start+2]):
-                with col:
-                    with st.container(border=True):
-                        st.markdown(f"### {item[0]}")
-                        st.write(item[1])
-                        st.caption(item[2])
-                        if st.button("♡ Сохранить идею", key=f"insp_save_{start}_{item[0]}", width="stretch"):
-                            if item[0] not in st.session_state["desketch_wishlist"]:
-                                st.session_state["desketch_wishlist"].append(item[0])
-                            st.success("Идея добавлена в избранное.")
-        st.info("Подборки пока редакционные. Позже их можно расширить публикациями пользователей и ежедневными обновлениями.")
+    import random
 
-    elif view == "Калькулятор ремонта":
-        st.markdown("## Калькулятор ремонта")
-        st.caption("Ориентировочная оценка бюджета. Это предварительный расчёт, не смета подрядчика.")
-        c1, c2 = st.columns(2)
-        with c1:
-            area = st.number_input("Площадь помещения, м²", min_value=1.0, max_value=1000.0, value=20.0, step=1.0)
-            finish = st.selectbox("Уровень ремонта", ["Косметический", "Стандартный", "Капитальный", "Премиальный"])
-        with c2:
-            city_factor = st.selectbox("Город", ["Алматы", "Астана", "Шымкент", "Другой город"])
-            reserve = st.slider("Запас на непредвиденные расходы", 0, 30, 10, 5)
-        rates = {"Косметический": (35000, 65000), "Стандартный": (65000, 110000), "Капитальный": (110000, 180000), "Премиальный": (180000, 300000)}
-        city_mult = {"Алматы": 1.10, "Астана": 1.08, "Шымкент": 0.95, "Другой город": 1.0}[city_factor]
-        low_rate, high_rate = rates[finish]
-        low = area * low_rate * city_mult * (1 + reserve / 100)
-        high = area * high_rate * city_mult * (1 + reserve / 100)
-        st.markdown("### Предварительный бюджет")
-        m1, m2 = st.columns(2)
-        m1.metric("Нижняя оценка", f"{low:,.0f} ₸".replace(",", " "))
-        m2.metric("Верхняя оценка", f"{high:,.0f} ₸".replace(",", " "))
-        st.caption(f"Расчёт: {area:g} м² × {low_rate:,}–{high_rate:,} ₸/м² × коэффициент города и запас {reserve}%. Реальные цены зависят от материалов, состояния помещения и работ.".replace(",", " "))
+    st.markdown("## Вдохновение")
+    st.caption("Идеи интерьеров, которые можно листать, как Pinterest.")
 
-    elif view == "Избранное":
-        st.markdown("## Мой список желаний")
-        st.caption("Сохраняйте стили, мебель и идеи, к которым хотите вернуться.")
-        with st.form("desketch_wishlist_form", clear_on_submit=True):
-            wish = st.text_input("Что хотите сохранить?", placeholder="Например: диван цвета шалфея")
-            wish_type = st.selectbox("Категория", ["Мебель", "Освещение", "Декор", "Стиль интерьера", "Идея для ремонта"])
-            add = st.form_submit_button("Добавить в избранное", width="stretch")
-        if add and wish.strip():
-            st.session_state["desketch_wishlist"].append(f"{wish_type}: {wish.strip()}")
-        wishes = st.session_state["desketch_wishlist"]
-        if wishes:
-            for i, item in enumerate(wishes):
-                a, b = st.columns([5, 1])
-                a.write(f"♡  {item}")
-                if b.button("Удалить", key=f"wish_del_{i}"):
-                    wishes.pop(i)
-                    st.rerun()
-            st.caption("Список пока хранится в текущей сессии браузера. Облачное сохранение в аккаунте можно подключить отдельно после согласования структуры базы данных.")
-        else:
-            st.info("Пока здесь пусто. Добавьте первую идею выше.")
+    photos = [
+        ("Тёплый минимализм", "Гостиная", "photo-1600210492486-724fe5c67fb0"),
+        ("Современная классика", "Гостиная", "photo-1600607687939-ce8a6c25118c"),
+        ("Джапанди", "Спальня", "photo-1616486338812-3dadae4b4ace"),
+        ("Скандинавский стиль", "Кухня", "photo-1600607687920-4e2a09cf159d"),
+        ("Органический интерьер", "Гостиная", "photo-1600566753086-00f18fb6b3ea"),
+        ("Современный лофт", "Кухня", "photo-1600607687644-c7171b42498f"),
+        ("Натуральные материалы", "Ванная", "photo-1600566753190-17f0baa2a6c3"),
+        ("Мягкий минимализм", "Спальня", "photo-1617104678098-de229db51175"),
+        ("Светлый интерьер", "Гостиная", "photo-1600210491369-e753d80a41f3"),
+        ("Эстетика дерева", "Кухня", "photo-1600607687920-4e2a09cf159d"),
+        ("Уютная спальня", "Спальня", "photo-1616594039964-ae9021a400a0"),
+        ("Современный интерьер", "Гостиная", "photo-1600607687939-ce8a6c25118c"),
+        ("Тёплые оттенки", "Столовая", "photo-1600210492486-724fe5c67fb0"),
+        ("Природная палитра", "Гостиная", "photo-1600566753086-00f18fb6b3ea"),
+        ("Минималистичная кухня", "Кухня", "photo-1600607687644-c7171b42498f"),
+        ("Спокойная атмосфера", "Спальня", "photo-1616486338812-3dadae4b4ace"),
+        ("Элегантные детали", "Гостиная", "photo-1600210491369-e753d80a41f3"),
+        ("Натуральный уют", "Ванная", "photo-1600566753190-17f0baa2a6c3"),
+    ]
 
-    elif view == "До и после":
-        st.markdown("## До и после ремонта")
-        st.caption("Загрузите две фотографии и сравните исходное помещение с результатом.")
-        before_col, after_col = st.columns(2)
-        with before_col:
-            before = st.file_uploader("Фото ДО", type=["jpg", "jpeg", "png"], key="before_photo")
-        with after_col:
-            after = st.file_uploader("Фото ПОСЛЕ", type=["jpg", "jpeg", "png"], key="after_photo")
-        if before or after:
-            image_cols = st.columns(2)
-            if before:
-                image_cols[0].image(before, caption="До ремонта", width="stretch")
-            if after:
-                image_cols[1].image(after, caption="После ремонта", width="stretch")
-        st.caption("Публикация работ других пользователей, лайки и комментарии потребуют отдельной базы публикаций и модерации.")
+    if "desketch_inspiration_seed" not in st.session_state:
+        st.session_state["desketch_inspiration_seed"] = 0
+    top_a, top_b = st.columns([5, 1])
+    with top_a:
+        st.markdown("### Подборка интерьеров")
+    with top_b:
+        if st.button("↻ Обновить", key="refresh_inspiration", width="stretch"):
+            st.session_state["desketch_inspiration_seed"] += 1
 
-    elif view == "Тест стиля":
-        st.markdown("## Какой интерьерный стиль вам подходит?")
-        st.caption("Ответьте на несколько вопросов — получите ориентир для выбора стиля.")
-        q1 = st.radio("Какая атмосфера вам ближе?", ["Спокойная и минималистичная", "Уютная и натуральная", "Элегантная и выразительная", "Свободная и творческая"], key="style_quiz_q1")
-        q2 = st.radio("Какие материалы нравятся больше?", ["Светлое дерево и камень", "Лён, дерево и керамика", "Мрамор, металл и стекло", "Бетон, металл и грубое дерево"], key="style_quiz_q2")
-        q3 = st.radio("Какой декор предпочитаете?", ["Минимум предметов", "Растения и натуральный текстиль", "Картины и декоративные детали", "Необычные предметы и контрасты"], key="style_quiz_q3")
-        if st.button("Узнать мой стиль", type="primary", width="stretch"):
-            answers = [q1, q2, q3]
-            if answers.count("Спокойная и минималистичная") + answers.count("Минимум предметов") >= 2:
-                result = "Современный минимализм"
-                desc = "Чистые линии, функциональность, свободное пространство и сдержанная палитра."
-            elif answers.count("Уютная и натуральная") + answers.count("Лён, дерево и керамика") + answers.count("Растения и натуральный текстиль") >= 2:
-                result = "Джапанди / органический стиль"
-                desc = "Натуральные фактуры, спокойные оттенки, простые формы и уют."
-            elif answers.count("Элегантная и выразительная") + answers.count("Мрамор, металл и стекло") + answers.count("Картины и декоративные детали") >= 2:
-                result = "Современная классика"
-                desc = "Элегантные пропорции, выразительные материалы и продуманные акценты."
-            else:
-                result = "Современный лофт / эклектика"
-                desc = "Контрасты, характерные фактуры и индивидуальные детали."
-            st.success(f"Ваш ориентир: {result}")
-            st.write(desc)
-            if st.button("Сохранить результат в избранное", key="save_quiz_result"):
-                if result not in st.session_state["desketch_wishlist"]:
-                    st.session_state["desketch_wishlist"].append(result)
-                st.success("Результат сохранён.")
+    rng = random.Random(st.session_state["desketch_inspiration_seed"])
+    feed = photos.copy()
+    rng.shuffle(feed)
+    columns = st.columns(3, gap="medium")
+    for i, (name, room, photo_id) in enumerate(feed):
+        with columns[i % 3]:
+            image_url = f"https://images.unsplash.com/{photo_id}?auto=format&fit=crop&w=850&q=85"
+            st.image(image_url, use_container_width=True)
+            st.markdown(f"**{name}**")
+            st.caption(room)
+
+    st.caption("Нажмите «Обновить», чтобы перемешать ленту и посмотреть другую подборку.")
 
 
 def auth_screen():
@@ -2430,7 +2368,7 @@ div[data-testid="stRadio"] div[role="radiogroup"] label > div:first-child {
 }
 </style>
 """, unsafe_allow_html=True)
-nav_options = ["Создать интерьер", "Вдохновение", "Калькулятор ремонта", "Избранное", "До и после", "Тест стиля", "О нас"]
+nav_options = ["Создать интерьер", "Вдохновение", "О нас"]
 nav_choice = st.radio(
     "Навигация",
     nav_options,
