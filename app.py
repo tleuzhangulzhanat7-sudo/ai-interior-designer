@@ -3061,7 +3061,9 @@ div[data-testid="stHorizontalBlock"]:has(div[data-testid="stSelectbox"]):has(div
     width: auto !important;
     max-width: none !important;
     box-sizing: border-box !important;
-    z-index: 99999 !important;
+    z-index: 100020 !important;
+    isolation: isolate !important;
+    pointer-events: auto !important;
     align-items: center !important;
     gap: 12px !important;
     margin: 0 !important;
@@ -3173,12 +3175,14 @@ st.markdown("""
 <style>
 .st-key-topbar {
     position: fixed !important; top: 0; left: 60px; right: 8px; width: auto !important;
-    z-index: 99999; box-sizing: border-box; padding: 8px 12px;
+    z-index: 100020 !important; isolation: isolate !important; pointer-events: auto !important; box-sizing: border-box; padding: 8px 12px;
     background: __BAR_BG__; border-radius: 0 0 16px 16px;
     box-shadow: 0 6px 20px rgba(0,0,0,.14);
 }
 .st-key-topbar [data-testid="stHorizontalBlock"] {flex-wrap: nowrap !important; gap: 10px !important; align-items: center;}
 .st-key-topbar [data-testid="stColumn"] {min-width: 0 !important;}
+.st-key-topbar, .st-key-topbar * {pointer-events: auto !important;}
+.st-key-topbar [data-testid="stSegmentedControl"] label, .st-key-topbar [data-testid="stSelectbox"] [role="combobox"], .st-key-topbar [data-testid="stToggle"] button {cursor: pointer !important;}
 .st-key-topbar [data-testid="stButtonGroup"] {overflow-x: auto;}
 /* Открытая боковая панель на компьютере не закрывает меню */
 @media (min-width: 761px) {
@@ -3191,7 +3195,7 @@ st.markdown("""
 }
 /* Шапка со стрелкой боковой панели тоже всегда на экране */
 [data-testid="stHeader"] {
-    position: fixed !important; top: 0; left: 0; right: 0;
+    position: fixed !important; top: 0; left: 0; right: 0; z-index: 100000 !important;
     background: transparent !important; backdrop-filter: none !important; pointer-events: none;
 }
 [data-testid="stHeader"] button {pointer-events: auto !important;}
